@@ -1,0 +1,13 @@
+NexVora MailAI
+Copyright (c) 2026 NexVora Lab's Ofc.
+
+This product includes software derived from Google AI Edge Gallery
+(https://github.com/google-ai-edge/gallery), Copyright 2025 Google LLC,
+licensed under the Apache License, Version 2.0 (see LICENSE). The model
+download, storage and on-device inference code of that project has been
+reused and modified (analytics, notifications, agent/skills and unrelated
+demo features removed; bundled model list; NexVora MailAI application layer
+added under app/src/main/java/com/nexvora/mailai).
+
+AI models are downloaded by the user from Hugging Face and remain under their
+publishers' licenses (e.g. Gemma Terms of Use, Qwen license).

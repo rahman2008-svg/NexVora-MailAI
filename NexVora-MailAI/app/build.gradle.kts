@@ -1,0 +1,166 @@
+/*
+ * Copyright 2025 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+  alias(libs.plugins.android.application)
+  alias(libs.plugins.kotlin.compose)
+  alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.protobuf)
+  alias(libs.plugins.hilt.application)
+  alias(libs.plugins.oss.licenses)
+  alias(libs.plugins.ksp)
+}
+
+android {
+  // Source namespace is kept (R/BuildConfig/proto classes of the reused AI infrastructure live here).
+  namespace = "com.google.ai.edge.gallery"
+  compileSdk { this.version = release(37) { minorApiLevel = 0 } }
+
+  defaultConfig {
+    applicationId = "com.nexvora.mailai"
+    minSdk = 31
+    targetSdk = 37
+    versionCode = 1
+    versionName = "1.0.0"
+
+    // Needed for HuggingFace auth workflows.
+    // Use the scheme of the "Redirect URLs" in HuggingFace app.
+    manifestPlaceholders["appAuthRedirectScheme"] =
+        "REPLACE_WITH_YOUR_REDIRECT_SCHEME_IN_HUGGINGFACE_APP"
+    manifestPlaceholders["applicationName"] = "com.google.ai.edge.gallery.GalleryApplication"
+    manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
+
+    buildConfigField("String", "FEEDBACK_API_KEY", "\"\"")
+
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+  }
+
+  // Release signing is configured ONLY from environment variables (never committed). When they are
+  // absent, the release build is produced unsigned (and the CI workflow skips it).
+  val releaseKeystorePath = System.getenv("NEXVORA_KEYSTORE_PATH")
+  val hasReleaseSigning =
+    !releaseKeystorePath.isNullOrBlank() && file(releaseKeystorePath).exists() &&
+      !System.getenv("NEXVORA_KEYSTORE_PASSWORD").isNullOrBlank() &&
+      !System.getenv("NEXVORA_KEY_ALIAS").isNullOrBlank() &&
+      !System.getenv("NEXVORA_KEY_PASSWORD").isNullOrBlank()
+  signingConfigs {
+    if (hasReleaseSigning) {
+      create("release") {
+        storeFile = file(releaseKeystorePath!!)
+        storePassword = System.getenv("NEXVORA_KEYSTORE_PASSWORD")
+        keyAlias = System.getenv("NEXVORA_KEY_ALIAS")
+        keyPassword = System.getenv("NEXVORA_KEY_PASSWORD")
+      }
+    }
+  }
+  buildTypes {
+    release {
+      isMinifyEnabled = false
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      if (hasReleaseSigning) {
+        signingConfig = signingConfigs.getByName("release")
+      }
+    }
+  }
+  compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+  }
+  buildFeatures {
+    compose = true
+    buildConfig = true
+  }
+  packaging { jniLibs { pickFirsts.add("**/liblitertlm_jni.so") } }
+}
+
+kotlin {
+  compilerOptions {
+    jvmTarget.set(JvmTarget.JVM_11)
+    freeCompilerArgs.addAll("-Xskip-metadata-version-check")
+  }
+}
+
+dependencies {
+  implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.lifecycle.runtime.ktx)
+  implementation(libs.androidx.activity.compose)
+  implementation(platform(libs.androidx.compose.bom))
+  implementation(libs.androidx.ui)
+  implementation(libs.androidx.ui.graphics)
+  implementation(libs.androidx.ui.tooling.preview)
+  implementation(libs.androidx.material3)
+  implementation(libs.androidx.compose.navigation)
+  implementation(libs.kotlinx.serialization.json)
+  implementation(libs.kotlin.reflect)
+  implementation(libs.material.icon.extended)
+  implementation(libs.androidx.work.runtime)
+  implementation(libs.androidx.datastore)
+  implementation(libs.androidx.datastore.preferences)
+  implementation(libs.androidx.room.runtime)
+  implementation(libs.androidx.room.ktx)
+  ksp(libs.androidx.room.compiler)
+  implementation(libs.com.google.code.gson)
+  implementation(libs.androidx.lifecycle.process)
+  implementation(libs.litertlm)
+  implementation(libs.commonmark)
+  implementation(libs.richtext)
+  implementation(libs.openid.appauth)
+  implementation(libs.androidx.splashscreen)
+  implementation(libs.protobuf.javalite)
+  implementation(libs.protobuf.kotlin.lite)
+  implementation(libs.hilt.android)
+  implementation(libs.hilt.navigation.compose)
+  implementation(libs.play.services.oss.licenses)
+  implementation(libs.androidx.exifinterface)
+  implementation(libs.moshi.kotlin)
+  ksp(libs.hilt.android.compiler)
+  ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.0")
+  annotationProcessor("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.0")
+  testImplementation(libs.junit)
+  androidTestImplementation(libs.androidx.junit)
+  androidTestImplementation(libs.androidx.espresso.core)
+  androidTestImplementation(platform(libs.androidx.compose.bom))
+  androidTestImplementation(libs.androidx.ui.test.junit4)
+  androidTestImplementation(libs.hilt.android.testing)
+  debugImplementation(libs.androidx.ui.tooling)
+  debugImplementation(libs.androidx.ui.test.manifest)
+  ksp(libs.moshi.kotlin.codegen)
+  implementation(libs.mlkit.genai.prompt)
+  implementation(libs.mlkit.genai.common)
+  implementation(libs.mlkit.genai.speech.recognition)
+  implementation(libs.mlkit.genai.text.to.speech)
+  implementation(libs.mlkit.genai.schema)
+  ksp(libs.mlkit.genai.schema.compiler)
+  implementation(libs.tasks.audio)
+}
+
+configurations.all { resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.0") }
+
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
+protobuf {
+  protoc { artifact = "com.google.protobuf:protoc:4.26.1" }
+  generateProtoTasks {
+    all().forEach { task ->
+      task.builtins {
+        create("java") { option("lite") }
+        create("kotlin") { option("lite") }
+      }
+    }
+  }
+}
