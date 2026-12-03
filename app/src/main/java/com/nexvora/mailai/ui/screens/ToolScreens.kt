@@ -200,7 +200,7 @@ fun SummarizerScreen(vm: MailAiViewModel, nav: NavActions) {
       RunStatus(op) { vm.cancel("summary", model) }
       op.result?.let { r ->
         if (r.shortSummary.isNotBlank()) ResultCard("Short Summary", r.shortSummary)
-        if (r.detailedSummary.isNotBlank() && r.detailedSummary != r.shortSummary) ResultCard("Detailed Summary", r.detailedSummary, Nx.Purple)
+        if (r.detailedSummary.isNotBlank() && r.detailedSummary != r.shortSummary) ResultCard("Detailed Summary", r.detailedSummary, accent = Nx.Purple)
         listOf(
           "Important Points" to r.keyPoints, "Action Items" to r.actionItems,
           "Important Dates" to r.dates, "Deadlines" to r.deadlines,

@@ -325,7 +325,7 @@ fun HistoryDetailScreen(vm: MailAiViewModel, nav: NavActions, itemId: Long) {
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       if (missing) Banner("This item no longer exists.")
       item?.let { h ->
-        if (h.input.isNotBlank()) ResultCard("Original input", h.input, Nx.Purple)
+        if (h.input.isNotBlank()) ResultCard("Original input", h.input, accent = Nx.Purple)
         ResultCard("Result", h.output)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           SoftButton("Copy", { copyToClipboard(ctx, h.output) }, Modifier.weight(1f), Icons.Filled.ContentCopy)
