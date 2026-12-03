@@ -205,7 +205,7 @@ fun SummarizerScreen(vm: MailAiViewModel, nav: NavActions) {
           "Important Points" to r.keyPoints, "Action Items" to r.actionItems,
           "Important Dates" to r.dates, "Deadlines" to r.deadlines,
         ).forEach { (title, items) ->
-          ResultCard(title, if (items.isEmpty()) "None found" else items.joinToString("\n") { "• $it" }, Nx.Success)
+          ResultCard(title, if (items.isEmpty()) "None found" else items.joinToString("\n") { "• $it" }, accent = Nx.Success)
         }
       }
       Spacer(Modifier.height(24.dp))
