@@ -23,13 +23,15 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install Android SDK
+      - name: Install Android 17 SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-          COMPILE_SDK=$(grep -RhoE "compileSdk(Version)?[[:space:]]*[= ]+[0-9]+" app/build.gradle* 2>/dev/null | grep -oE "[0-9]+" | tail -1)
-          if [ -z "$COMPILE_SDK" ]; then echo "Could not detect compileSdk"; exit 1; fi
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-${COMPILE_SDK}"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0"
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
+          ls -la "$ANDROID_HOME/platforms/"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
